@@ -544,7 +544,7 @@ def show_result(result: dict) -> None:
         elif risk == "inconclusive":
             conclusion_text = "Result is inconclusive (near threshold, short clip, or low-quality audio). Verify independently."
         else:
-            conclusion_text = "No strong spoofing artifacts detected across the ensemble, though this is not proof of speaker identity."
+            conclusion_text = "No strong spoofing artifacts detected by WavLM-Deepfake, though this is not proof of speaker identity."
 
         st.markdown(
             f"<div class='verdict-card {v_cls}'>"
@@ -585,7 +585,7 @@ try:
                 model_count = len(loaded_models)
         except requests.RequestException:
             pass
-        status_text = f"API connected · {model_count}-model ensemble loaded on {device.upper()}{gpu_note}"
+        status_text = f"API connected · WavLM-Deepfake loaded on {device.upper()}{gpu_note}"
     else:
         status_text = f"Model not loaded: {health.get('model_error') or 'unavailable'}"
 except requests.RequestException:
@@ -678,7 +678,7 @@ if page == "Analyze Audio":
             st.markdown("</div>", unsafe_allow_html=True)
 
         if upload and st.button("Analyze audio", type="primary"):
-            with st.spinner("Decoding and running 4-model ensemble..."):
+            with st.spinner("Decoding and running WavLM-Deepfake analysis..."):
                 try:
                     response = api_post(
                         "/analyze",
@@ -805,7 +805,7 @@ elif page == "Live Microphone":
         mic_bytes = mic_audio.getvalue()
         render_animated_audio_player(mic_bytes, mic_audio.name or "microphone.wav", mic_audio.type or "audio/wav")
         if st.button("Analyze microphone recording", type="primary"):
-            with st.spinner("Running AASIST-L + WavLM analysis..."):
+            with st.spinner("Running WavLM-Deepfake analysis..."):
                 try:
                     response = api_post(
                         "/analyze",
