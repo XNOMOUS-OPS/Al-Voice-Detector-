@@ -12,6 +12,7 @@ from backend.config import MAX_UPLOAD_BYTES, ROOT, UNCERTAINTY_BAND
 from backend.database import log_event
 from backend.detector import AASISTLDetector, DetectorUnavailable, get_detector
 from backend.risk_engine import assess_risk
+from backend.video_detector import VIDEO_EXTENSIONS, extract_video_frames, get_video_detector
 
 
 def load_manifest(path: Path | str | None = None) -> dict[str, Any]:
@@ -50,6 +51,15 @@ def analyze_bytes(
     model = detector or get_detector()
     audit_filename = sample_id or ("live_audio" if source == "live_microphone" else f"{source}_audio")
     try:
+        video_analysis = None
+        if Path(filename).suffix.lower() in VIDEO_EXTENSIONS:
+            frames = extract_video_frames(data, filename=filename)
+            if frames:
+                try:
+                    video_analysis = get_video_detector().predict_frames(frames)
+                except Exception:
+                    video_analysis = None
+
         processed = decode_audio(data, filename=filename)
         inference_start = time.perf_counter()
         raw = model.predict(processed.samples)
@@ -91,7 +101,8 @@ def analyze_bytes(
             "model_revision": model.revision,
             "device": model.device,
             "model_breakdown": raw.get("model_breakdown", []),
-            "disclaimer": "Multi-model anti-spoofing signal only; not identity verification or a guarantee of authenticity.",
+            "video_analysis": video_analysis,
+            "disclaimer": "Anti-spoofing signal only; not identity verification or a guarantee of authenticity.",
         }
         if log_result:
             log_event({

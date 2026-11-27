@@ -496,9 +496,10 @@ def show_result(result: dict) -> None:
     detected_format = result.get("detected_format", "—")
     flags = result.get("quality_flags", [])
     breakdown = result.get("model_breakdown") or []
+    video_info = result.get("video_analysis")
 
-    if risk == "suspicious":
-        st.error(f"{label} — verify through another channel before trusting this audio.")
+    if risk == "suspicious" or (video_info and video_info.get("risk_state") == "suspicious"):
+        st.error(f"Potential spoof/artificial media detected — verify through another channel before trusting this file.")
     elif risk == "inconclusive":
         st.warning(f"{label} — uncertain result; verify through another channel.")
     else:
@@ -506,23 +507,40 @@ def show_result(result: dict) -> None:
 
     left_col, right_col = st.columns([1.8, 1.25])
     with left_col:
-        st.markdown("<div class='glass-card'><div class='card-title'>Detection Result (WavLM-Deepfake)</div>", unsafe_allow_html=True)
+        st.markdown("<div class='glass-card'><div class='card-title'>Detection Result</div>", unsafe_allow_html=True)
+        cards = []
         if breakdown:
             item = breakdown[0]
             m_pred = str(item.get("prediction", "—")).upper()
             chip_cls = "chip-teal" if m_pred == "BONAFIDE" else "chip-red"
             m_score = item.get("score")
             m_score_txt = f"{float(m_score):+.4f}" if isinstance(m_score, (int, float)) else "—"
-            st.markdown(
-                "<div class='model-card' style='margin:0.5rem 0;'>"
-                f"<div class='model-name'>{escape(str(item.get('name', 'WavLM-Deepfake')))}</div>"
+            cards.append(
+                "<div class='model-card'>"
+                f"<div class='model-name'>Audio · {escape(str(item.get('name', 'WavLM-Deepfake')))}</div>"
                 f"<div class='model-score'>{escape(m_score_txt)}</div>"
                 f"<div class='model-meta'><span class='chip {chip_cls}'>{escape(m_pred)}</span></div>"
                 f"<div class='model-meta' style='margin-top:6px;'>{escape(str(item.get('device', '—')).upper())} · "
                 f"{float(item.get('inference_latency_ms', 0)):.0f} ms</div>"
-                "</div>",
-                unsafe_allow_html=True,
+                "</div>"
             )
+        if video_info:
+            v_pred = str(video_info.get("prediction", "—")).upper()
+            v_cls_chip = "chip-teal" if v_pred == "HUMAN" else "chip-red"
+            v_score = video_info.get("score")
+            v_score_txt = f"{float(v_score):+.4f}" if isinstance(v_score, (int, float)) else "—"
+            cards.append(
+                "<div class='model-card'>"
+                "<div class='model-name'>Video Frames · AI-Image-Detector</div>"
+                f"<div class='model-score'>{escape(v_score_txt)}</div>"
+                f"<div class='model-meta'><span class='chip {v_cls_chip}'>{escape(v_pred)}</span></div>"
+                f"<div class='model-meta' style='margin-top:6px;'>{escape(str(video_info.get('device', '—')).upper())} · "
+                f"{int(video_info.get('frames_scored', 0))} frames · "
+                f"{float(video_info.get('inference_latency_ms', 0)):.0f} ms</div>"
+                "</div>"
+            )
+        if cards:
+            st.markdown(f"<div class='model-grid'>{''.join(cards)}</div>", unsafe_allow_html=True)
         st.caption(
             f"Format: {detected_format} · Duration: {duration:.2f} s · "
             f"Windows: {result.get('windows_scored', 0)} · Quality warnings: {', '.join(flags) if flags else 'none'}"
@@ -530,29 +548,31 @@ def show_result(result: dict) -> None:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with right_col:
-        v_cls = f"verdict-{risk}" if risk in {"suspicious", "inconclusive", "low_risk"} else "verdict-inconclusive"
-        bona_votes = sum(1 for item in breakdown if str(item.get("prediction", "")).lower() == "bonafide")
-        spoof_votes = sum(1 for item in breakdown if str(item.get("prediction", "")).lower() == "spoof")
-        total_votes = len(breakdown)
-        if total_votes:
-            agreement_text = f"{bona_votes}/{total_votes} bona-fide · {spoof_votes}/{total_votes} spoof"
-        else:
-            agreement_text = "Single-model result"
+        overall_risk = risk
+        if video_info:
+            v_risk = video_info.get("risk_state", "inconclusive")
+            if v_risk == "suspicious" or risk == "suspicious":
+                overall_risk = "suspicious"
+            elif v_risk == "inconclusive" or risk == "inconclusive":
+                overall_risk = "inconclusive"
 
-        if risk == "suspicious":
-            conclusion_text = "Potential spoofing artifacts detected. Do not trust this recording without independent verification."
-        elif risk == "inconclusive":
-            conclusion_text = "Result is inconclusive (near threshold, short clip, or low-quality audio). Verify independently."
-        else:
-            conclusion_text = "No strong spoofing artifacts detected by WavLM-Deepfake, though this is not proof of speaker identity."
+        v_cls = f"verdict-{overall_risk}" if overall_risk in {"suspicious", "inconclusive", "low_risk"} else "verdict-inconclusive"
 
+        if overall_risk == "suspicious":
+            conclusion_text = "Potential spoof or artificial media detected. Do not trust this file without independent verification."
+        elif overall_risk == "inconclusive":
+            conclusion_text = "Result is inconclusive (near threshold, short clip, or low-quality media). Verify independently."
+        else:
+            conclusion_text = "No strong spoofing or artificial-frame artifacts detected, though this is not proof of identity."
+
+        verdict_heading = prediction if not video_info else f"AUDIO: {prediction} · VIDEO: {str(video_info.get('prediction', '—')).upper()}"
         st.markdown(
             f"<div class='verdict-card {v_cls}'>"
             "<div class='card-title' style='margin-bottom:4px;'>Conclusion</div>"
-            f"<div class='verdict-title'>{escape(prediction)}</div>"
+            f"<div class='verdict-title'>{escape(verdict_heading)}</div>"
             f"<div class='verdict-score'>{escape(score_text)}</div>"
-            "<div class='verdict-sub'>Raw logit margin<br><b>Not a probability</b></div>"
-            f"<div style='margin-top:8px;'><span class='chip chip-amber'>Provisional: {escape(risk.replace('_', ' ').title())}</span></div>"
+            "<div class='verdict-sub'>Audio raw logit margin<br><b>Not a probability</b></div>"
+            f"<div style='margin-top:8px;'><span class='chip chip-amber'>Provisional: {escape(overall_risk.replace('_', ' ').title())}</span></div>"
             f"<p style='font-size:0.8rem;color:#e2e8f0;margin-top:10px;text-align:left;line-height:1.45;'>{escape(conclusion_text)}</p>"
             "</div>",
             unsafe_allow_html=True,
