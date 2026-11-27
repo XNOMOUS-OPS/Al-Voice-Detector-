@@ -80,7 +80,7 @@ async def _read_upload(file: UploadFile) -> bytes:
     if suffix not in SUPPORTED_UPLOAD_EXTENSIONS:
         raise HTTPException(
             status_code=415,
-            detail="Unsupported file format. Supported: WAV, FLAC, MP3, M4A/AAC, OGG/Opus, WebM, WMA.",
+            detail="Unsupported file format. Supported audio/video: WAV, FLAC, MP3, M4A/AAC, OGG/Opus, WebM, WMA, MP4, MOV, MKV, AVI.",
         )
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:

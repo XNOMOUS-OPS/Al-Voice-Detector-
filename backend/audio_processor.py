@@ -26,6 +26,10 @@ SUPPORTED_UPLOAD_EXTENSIONS = {
     ".opus",
     ".webm",
     ".wma",
+    ".mp4",
+    ".mov",
+    ".mkv",
+    ".avi",
 }
 
 _FORMAT_LABELS = {
@@ -33,10 +37,11 @@ _FORMAT_LABELS = {
     "FLAC": "FLAC",
     "MP3": "MP3",
     "AAC": "AAC",
-    "MOV,MP4,M4A,3GP,3G2,MJ2": "M4A / AAC",
+    "MOV,MP4,M4A,3GP,3G2,MJ2": "MP4 / M4A",
     "OGG": "OGG",
     "OPUS": "OPUS",
-    "MATROSKA,WEBM": "WebM",
+    "MATROSKA,WEBM": "MKV / WebM",
+    "AVI": "AVI",
     "ASF": "WMA",
 }
 

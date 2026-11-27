@@ -650,8 +650,8 @@ if page == "Analyze Audio":
             st.markdown(
                 """
 <div class="glass-card">
-  <div class="card-title">Upload Audio</div>
-  <div class="card-sub">Upload a recording (WAV, FLAC, MP3, M4A/AAC, OGG/Opus, WebM, or WMA) for local anti-spoofing analysis.</div>
+  <div class="card-title">Upload Audio or Video</div>
+  <div class="card-sub">Upload audio (WAV, FLAC, MP3, M4A/AAC, OGG/Opus) or video (MP4, MOV, MKV, AVI, WebM) to analyze its speech track.</div>
   <div class="step-row">
     <span class="chip chip-teal">Max 25 MiB</span>
     <span class="chip chip-cyan">1.0 s – 180 s</span>
@@ -662,16 +662,21 @@ if page == "Analyze Audio":
                 unsafe_allow_html=True,
             )
             upload = st.file_uploader(
-                "Choose an audio file (WAV, FLAC, MP3, M4A/AAC, OGG/Opus)",
-                type=["wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "webm", "wma"],
+                "Choose an audio or video file (WAV, FLAC, MP3, M4A, OGG, MP4, MOV, MKV)",
+                type=["wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "webm", "wma", "mp4", "mov", "mkv", "avi"],
                 key="single_upload",
             )
-            st.caption("Lossy compression (MP3, M4A/AAC, OGG/Opus) may affect anti-spoofing scores.")
+            st.caption("Video files have their audio track extracted locally. Lossy compression may affect anti-spoofing scores.")
 
         with col_prev:
-            st.markdown("<div class='glass-card'><div class='card-title'>Audio Preview</div>", unsafe_allow_html=True)
+            st.markdown("<div class='glass-card'><div class='card-title'>Media Preview</div>", unsafe_allow_html=True)
             if upload:
-                render_animated_audio_player(upload.getvalue(), upload.name, upload.type)
+                suffix = Path(upload.name).suffix.lower()
+                if suffix in {".mp4", ".mov", ".mkv", ".avi", ".webm"}:
+                    st.video(upload.getvalue())
+                    st.caption(f"Video file: `{upload.name}` ({len(upload.getvalue()) / 1024:.1f} KiB) — audio track will be analyzed.")
+                else:
+                    render_animated_audio_player(upload.getvalue(), upload.name, upload.type)
             else:
                 st.markdown(render_waveform_svg(b"", ".wav"), unsafe_allow_html=True)
                 st.caption("Select an audio file on the left to preview its waveform and playback before analysis.")
@@ -757,8 +762,8 @@ if page == "Analyze Audio":
             unsafe_allow_html=True,
         )
         uploads = st.file_uploader(
-            "Choose up to 16 audio files",
-            type=["wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "webm", "wma"],
+            "Choose up to 16 audio or video files",
+            type=["wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "webm", "wma", "mp4", "mov", "mkv", "avi"],
             accept_multiple_files=True,
             key="batch_upload",
         )

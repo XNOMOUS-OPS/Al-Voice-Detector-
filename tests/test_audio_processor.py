@@ -88,6 +88,40 @@ def test_ffmpeg_decodes_compressed_formats(ext: str, codec_args: list[str], expe
     assert np.isfinite(result.samples).all()
 
 
+def test_ffmpeg_extracts_audio_from_mp4_video():
+    ffmpeg_bin = _find_binary("ffmpeg")
+    if not ffmpeg_bin:
+        pytest.skip("FFmpeg is not installed on this machine.")
+    t = np.arange(24_000, dtype=np.float32) / 24_000
+    tone = 0.25 * np.sin(2 * np.pi * 440 * t)
+    src_wav = wav_bytes(tone, 24_000)
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as src_tmp:
+        src_tmp.write(src_wav)
+        src_path = Path(src_tmp.name)
+    mp4_path = src_path.with_suffix(".mp4")
+    try:
+        proc = subprocess.run(
+            [
+                ffmpeg_bin, "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=black:s=64x64:d=1",
+                "-i", str(src_path),
+                "-c:v", "mpeg4", "-c:a", "aac", "-shortest",
+                str(mp4_path),
+            ],
+            shell=False,
+            capture_output=True,
+            timeout=20,
+        )
+        assert proc.returncode == 0, proc.stderr.decode("utf-8", errors="replace")
+        result = decode_audio(mp4_path.read_bytes(), filename="clip.mp4")
+        assert "MP4" in result.detected_format
+        assert result.samples.dtype == np.float32
+        assert result.samples.size > 0
+    finally:
+        src_path.unlink(missing_ok=True)
+        mp4_path.unlink(missing_ok=True)
+
+
 def test_short_audio_is_flagged():
     data = wav_bytes(np.zeros(4000, dtype=np.float32), SAMPLE_RATE)
     result = decode_audio(data)

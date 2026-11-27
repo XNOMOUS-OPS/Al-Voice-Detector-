@@ -90,8 +90,8 @@ def test_all_streamlit_pages_render_and_escape_html(monkeypatch, page_name: str)
         uploaders = at.get("file_uploader")
         assert len(uploaders) == 2
         uploader_labels = [el.proto.label for el in uploaders]
-        assert "Choose an audio file (WAV, FLAC, MP3, M4A/AAC, OGG/Opus)" in uploader_labels
-        assert "Choose up to 16 audio files" in uploader_labels
+        assert "Choose an audio or video file (WAV, FLAC, MP3, M4A, OGG, MP4, MOV, MKV)" in uploader_labels
+        assert "Choose up to 16 audio or video files" in uploader_labels
         return
 
     at.sidebar.radio[0].set_value(page_name).run()
