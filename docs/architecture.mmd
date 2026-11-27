@@ -1,0 +1,29 @@
+flowchart TB
+    Browser[User browser]
+    Dashboard[Streamlit dashboard]
+    API[FastAPI service]
+    Upload[WAV / FLAC upload]
+    Decoder[Header validation, decode, mono, 16 kHz resample]
+    Windows[64,600-sample windows]
+    Model[AASIST-L pinned checkpoint]
+    Risk[Provisional risk + quality flags]
+    DB[(SQLite event / action metadata)]
+    Live[WebRTC chunk callback]
+    Ring[Bounded rolling 4.04 s buffer]
+    LiveModel[Same AASIST-L weights in Streamlit process]
+    Action[Held fictional action]
+    Verify[One-time in-app demo verification]
+
+    Browser --> Dashboard
+    Browser -->|audio chunks| Live
+    Dashboard -->|multipart / JSON| API
+    API --> Upload --> Decoder --> Windows --> Model --> Risk
+    Risk -->|prediction, score, risk| Dashboard
+    API --> DB
+    Risk -->|analysis event, no raw audio| DB
+    Live --> Ring --> LiveModel -->|server-side timing + score| Dashboard
+    LiveModel -->|live event metadata| DB
+    Dashboard -->|create demo action| API
+    API --> Action
+    Action -->|held until separate confirmation| Verify
+    Verify -->|status transition| DB

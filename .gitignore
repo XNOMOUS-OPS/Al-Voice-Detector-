@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+*.db
+*.sqlite3
+models/weights/*.pth
+datasets/demo/*
+!datasets/demo/.gitkeep
+datasets/metadata/demo_manifest.json
+results/*.json
+!results/.gitkeep
+.DS_Store

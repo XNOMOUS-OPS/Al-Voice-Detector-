@@ -1,0 +1,13 @@
+[server]
+maxUploadSize = 25
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#14B8A6"
+backgroundColor = "#07111C"
+secondaryBackgroundColor = "#0D1C2E"
+textColor = "#E2E8F0"
+font = "sans serif"

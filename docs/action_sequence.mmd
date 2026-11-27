@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor User
+    participant UI as Streamlit Dashboard
+    participant API as FastAPI
+    participant Detector as AASIST-L Detector
+    participant DB as SQLite
+    User->>UI: Select / upload audio
+    UI->>API: POST /analyze or /analyze-demo
+    API->>Detector: Validate, normalize, score windows
+    Detector-->>API: Raw bona-fide-minus-spoof margin
+    API->>DB: Store result metadata (not audio)
+    API-->>UI: Ground truth separate from prediction
+    User->>UI: Create fictional sensitive action
+    UI->>API: POST /actions
+    API->>DB: Create action(status=held)
+    API-->>UI: Held action ID
+    User->>UI: Request separate demo code
+    UI->>API: POST /verification/request
+    API->>DB: Store code hash, expiry, one-time state
+    API-->>UI: In-app simulator code (demo only)
+    User->>UI: Enter code
+    UI->>API: POST /verification/confirm
+    API->>DB: Check hash, expiry, replay state
+    alt Valid and unexpired
+        API->>DB: Mark challenge used and release fictional hold
+        API-->>UI: released_after_demo_verification
+    else Invalid, expired or replayed
+        API->>DB: Keep held (failed code consumes challenge)
+        API-->>UI: Reject and keep action held
+    end
