@@ -25,15 +25,14 @@ Local speech anti-spoofing and synthetic voice detection system powered by **Wav
 
 ## Processing Architecture
 
-```mermaid
-flowchart LR
-    U["Audio Input\n(Upload / Mic / Batch)"] --> V["Validation\n(<= 25 MiB, <= 180 s)"]
-    V --> D["Decode & Normalize\n(soundfile / FFmpeg -> 16 kHz mono float32)"]
-    D --> W["Window Slicing\n(64,600 samples / 4.04 s)"]
-    W --> M["WavLM-Deepfake\n(CUDA GPU / CPU)"]
-    M --> R["Raw Logit Margin\n+ Provisional Risk Band"]
-    R --> DB["SQLite Audit Log\n(Metadata only)"]
-    R --> UI["Streamlit Dashboard\n(Result & Conclusion)"]
+```text
+Audio Input (Upload / Mic / Batch)
+  -> Validation (<= 25 MiB per file, <= 50 MiB batch, <= 180 s)
+  -> Decode & Normalize (soundfile / FFmpeg -> 16 kHz mono float32)
+  -> Window Slicing (64,600 samples / 4.04 s)
+  -> WavLM-Deepfake Inference (CUDA GPU / CPU)
+  -> Raw Logit Margin + Provisional Risk Band
+  -> SQLite Audit Log (metadata only) + Streamlit Result & Conclusion
 ```
 
 ---
