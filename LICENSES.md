@@ -1,17 +1,17 @@
-# Licenses and notices
+# Licenses, Branding, and Third-Party Notices
 
-## Project code
+## Project Code & Branding
+Copyright (c) 2026 XNOMOUS-OPS. All rights reserved for project branding, custom UI design, logo/shield emblem, and compiled binary distributions.
 
-The project code in this prototype is provided under the MIT License; see `LICENSE`. Third-party dependencies retain their own licenses as distributed by their maintainers. Their version pins are listed in `requirements.txt`.
+- **Source Repository:** Original project source code in this repository is provided under the terms of `LICENSE`, subject to the branding and third-party notices below.
+- **Logo & Branding:** The **Voice Clone Defense** name, custom shield/audio emblem, and visual identity may not be stripped, rebranded, or redistributed as a separate commercial product without explicit written permission from the author.
+- **Compiled Binary Distribution (Anti-Reverse-Engineering Notice):** For compiled/packaged executable distributions (`VoiceCloneDefense.exe` and accompanying runtime binaries), reverse engineering, decompiling, disassembling, or tampering with the packaged binary or embedded assets is prohibited to the extent permitted by applicable law.
 
-## AASIST-L
+## Third-Party Models & Dependencies
+Third-party libraries and pretrained models retain their respective upstream licenses:
 
-The pinned AASIST-L implementation/release identifies the code and pretrained release as MIT-licensed. The corresponding upstream license notice is preserved at `models/LICENSE`. The source and checkpoint revision/hash are recorded in `docs/SOURCES.md`. Re-check the source repository and model card before redistributing modified model assets.
-
-## ASVspoof 2019 LA audio
-
-The original ASVspoof database license text is preserved at `datasets/source-notices/ASVspoof2019_LA_DATABASE_LICENSE.txt` after acquisition. It is an Open Data Commons Attribution license for database rights and explicitly does not cover rights in individual audio contents. Therefore the project does not claim that the recorded voices are cleared for arbitrary public redistribution. The source audio and derived versions are excluded from source control. Keep dataset attribution and the linked license, and obtain additional clearance for content-level rights before sharing any recordings.
-
-## General note
-
-This notice is an engineering attribution summary, not legal advice. Other dataset mirrors, model artifacts, third-party libraries and user-uploaded recordings may have separate terms. Confirm the exact license and required notices for every redistributed file.
+- **WavLM (`microsoft/wavlm-base` / `DavidCombei/wavLM-base-Deepfake_V2`):** Subject to the upstream Microsoft WavLM / Hugging Face model terms.
+- **AASIST-L:** Upstream code and pretrained weights are MIT-licensed; notice preserved at `models/LICENSE`.
+- **ASVspoof 2019 LA:** Database license preserved at `datasets/source-notices/ASVspoof2019_LA_DATABASE_LICENSE.txt` (Open Data Commons Attribution; content-level rights in individual recordings are not cleared for redistribution).
+- **FFmpeg:** Bundled/used under its respective LGPL/GPL build license (`Gyan.FFmpeg`).
+- **Python Packages:** Retain their respective licenses as listed in `requirements.txt`.
